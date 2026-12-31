@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(
+        'Detalle de Alumno Tutor Empresa',
+        ~{layout/sidebar-tutor-empresa :: sidebar},
+        ~{::contenido},
+        null,
+        null
+      )}">
+<section th:fragment="contenido">
+    <header class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <p class="mc-caption text-uppercase fw-bold mb-2" style="color: var(--mc-indigo); letter-spacing: 0.08em;">
+                Seguimiento individual
+            </p>
+            <h1 class="mc-h1 mb-2" th:text="${alumno.nombreCompleto}">Alumno</h1>
+            <p class="text-muted mb-0">
+                Resumen operativo del alumno en empresa: asignación activa, tareas, faltas, documentación y valoración.
+            </p>
+        </div>
+
+        <a th:href="@{/tutor-empresa/busqueda-alumno}" class="btn btn-mc-tertiary">
+            <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>
+            Volver al listado
+        </a>
+    </header>
+
+    <section th:if="${successMsg}" class="alert alert-success" aria-live="polite">
+        <p class="mb-0" th:text="${successMsg}">Operación realizada correctamente.</p>
+    </section>
+
+    <section th:if="${errorMsg}" class="alert alert-danger" aria-live="assertive">
+        <p class="mb-0" th:text="${errorMsg}">Se ha producido un error.</p>
+    </section>
+
+    <section class="row g-4 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <p class="mc-caption text-muted mb-2">Tareas registradas</p>
+                    <h2 class="mc-h2 mb-0" th:text="${#lists.size(tareas)}">0</h2>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <p class="mc-caption text-muted mb-2">Faltas registradas</p>
+                    <h2 class="mc-h2 mb-0" th:text="${#lists.size(faltas)}">0</h2>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <p class="mc-caption text-muted mb-2">Documentos</p>
+                    <h2 class="mc-h2 mb-0" th:text="${#lists.size(documentos)}">0</h2>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <p class="mc-caption text-muted mb-2">Valoraciones</p>
+                    <h2 class="mc-h2 mb-0" th:text="${#lists.size(valoraciones)}">0</h2>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-4">
+            <article class="card h-100">
+                <div class="card-header-mc">
+                    <h2 class="h5 mb-0">Ficha del alumno</h2>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Usuario</dt>
+                        <dd class="col-sm-7" th:text="${alumno.nombreUsuario}">usuario</dd>
+
+                        <dt class="col-sm-5">Correo</dt>
+                        <dd class="col-sm-7" th:text="${alumno.email}">correo</dd>
+
+                        <dt class="col-sm-5">Grupo</dt>
+                        <dd class="col-sm-7" th:text="${alumno.grupo != null ? alumno.grupo : '—'}">—</dd>
+
+                        <dt class="col-sm-5">DNI</dt>
+                        <dd class="col-sm-7" th:text="${alumno.dni != null ? alumno.dni : '—'}">—</dd>
+
+                        <dt class="col-sm-5">Nacimiento</dt>
+                        <dd class="col-sm-7"
+                            th:text="${alumno.fechaNacimiento != null ? #temporals.format(alumno.fechaNacimiento, 'dd/MM/yyyy') : '—'}">
+                            —
+                        </dd>
+
+                        <dt class="col-sm-5">Seguridad Social</dt>
+                        <dd class="col-sm-7"
+                            th:text="${alumno.numSeguridadSocial != null ? alumno.numSeguridadSocial : '—'}">
+                            —
+                        </dd>
+
+                        <dt class="col-sm-5">Curso</dt>
+                        <dd class="col-sm-7"
+                            th:text="${alumno.cursoAcademico != null ? alumno.cursoAcademico.nombreCompleto : '—'}">
+                            —
+                        </dd>
+
+                        <dt class="col-sm-5">Tutor centro</dt>
+                        <dd class="col-sm-7"
+                            th:text="${alumno.tutorCentro != null ? alumno.tutorCentro.nombreCompleto : '—'}">
+                            —
+                        </dd>
+
+                        <dt class="col-sm-5">Horas FE</dt>
+                        <dd class="col-sm-7">
+                            <span th:text="${alumno.horasCompletadas}">0</span>
+                            /
+                            <span th:text="${alumno.horasTotalesFe}">400</span>
+                        </dd>
+
+                        <dt class="col-sm-5">Empresa</dt>
+                        <dd class="col-sm-7"
+                            th:text="${asignacionActiva != null and asignacionActiva.empresa != null ? asignacionActiva.empresa.nombre : '—'}">
+                            —
+                        </dd>
+
+                        <dt class="col-sm-5">Inicio FE</dt>
+                        <dd class="col-sm-7"
+                            th:text="${asignacionActiva != null and asignacionActiva.fechaInicio != null ? #temporals.format(asignacionActiva.fechaInicio, 'dd/MM/yyyy') : '—'}">
+                            —
+                        </dd>
+                    </dl>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <article class="card mb-4">
+                <div class="card-header-mc">
+                    <h2 class="h5 mb-0">Últimas tareas</h2>
+                </div>
+                <div class="card-body">
+                    <div th:if="${tareas == null or #lists.isEmpty(tareas)}">
+                        <p class="mb-0 text-muted">No hay tareas registradas.</p>
+                    </div>
+                    <div th:if="${tareas != null and !#lists.isEmpty(tareas)}" class="mc-card-list">
+                        <article th:each="tarea : ${tareas}" class="border rounded p-3">
+                            <div class="d-flex flex-column flex-xl-row justify-content-between gap-3">
+                                <div class="mc-min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <span class="badge bg-secondary" th:text="${tarea.estadoValidacion}">PENDIENTE</span>
+                                        <span class="small text-muted" th:text="${#temporals.format(tarea.fechaRegistro, 'dd/MM/yyyy')}">01/01/2026</span>
+                                    </div>
+                                    <p class="mb-1 text-muted">
+                                        <strong>Horas:</strong>
+                                        <span th:text="${tarea.horasDedicadas}">0</span>
+                                    </p>
+                                    <p class="mb-0 text-muted">
+                                        <strong>Comentario tutor centro:</strong>
+                                        <span th:text="${tarea.comentarioTutor != null and !#strings.isEmpty(tarea.comentarioTutor) ? tarea.comentarioTutor : '—'}">—</span>
+                                    </p>
+                                </div>
+                                <div class="mc-min-w-0">
+                                    <p class="mb-1 small">
+                                        <strong>Seguimiento empresa:</strong>
+                                        <span th:text="${tarea.valoracionTutorEmpresa != null ? tarea.valoracionTutorEmpresa + '/5' : '—'}">—</span>
+                                    </p>
+                                    <p class="mb-0 small text-muted"
+                                       th:text="${tarea.comentarioTutorEmpresa != null and !#strings.isEmpty(tarea.comentarioTutorEmpresa) ? tarea.comentarioTutorEmpresa : 'Sin comentario'}">
+                                        Sin comentario
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div th:if="${tareas != null and !#lists.isEmpty(tareas)}" class="mt-4">
+                        <h3 class="h6 mb-3">Añadir seguimiento rápido</h3>
+
+                        <div class="row g-3" th:each="tarea : ${tareas}">
+                            <div class="col-12">
+                                <div class="border rounded p-3">
+                                    <p class="fw-semibold mb-2">
+                                        <span th:text="${#temporals.format(tarea.fechaRegistro, 'dd/MM/yyyy')}">01/01/2026</span>
+                                        ·
+                                        <span th:text="${tarea.descripcion}">Descripción</span>
+                                    </p>
+
+                                    <form th:action="@{/tutor-empresa/tareas/{id}/seguimiento(id=${tarea.id})}" method="post">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}">
+                                        <input type="hidden" name="idAlumno" th:value="${alumno.id}">
+                                        <input type="hidden" name="volverA" value="detalle">
+
+                                        <div class="row g-3">
+                                            <div class="col-12 col-lg-3">
+                                                <label th:for="'detalle-valoracion-' + ${tarea.id}" class="form-label">Valoración</label>
+                                                <select th:id="'detalle-valoracion-' + ${tarea.id}" name="valoracionEmpresa" class="form-select">
+                                                    <option value="">Sin valorar</option>
+                                                    <option value="1" th:selected="${tarea.valoracionTutorEmpresa == 1}">1</option>
+                                                    <option value="2" th:selected="${tarea.valoracionTutorEmpresa == 2}">2</option>
+                                                    <option value="3" th:selected="${tarea.valoracionTutorEmpresa == 3}">3</option>
+                                                    <option value="4" th:selected="${tarea.valoracionTutorEmpresa == 4}">4</option>
+                                                    <option value="5" th:selected="${tarea.valoracionTutorEmpresa == 5}">5</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="col-12 col-lg-7">
+                                                <label th:for="'detalle-comentario-' + ${tarea.id}" class="form-label">Comentario</label>
+                                                <input th:id="'detalle-comentario-' + ${tarea.id}"
+                                                       type="text"
+                                                       name="comentarioEmpresa"
+                                                       class="form-control"
+                                                       th:value="${tarea.comentarioTutorEmpresa}">
+                                            </div>
+
+                                            <div class="col-12 col-lg-2 d-flex align-items-end">
+                                                <button type="submit" class="btn btn-mc-primary w-100">Guardar</button>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card mb-4">
+                <div class="card-header-mc">
+                    <h2 class="h5 mb-0">Faltas y justificantes</h2>
+                </div>
+                <div class="card-body">
+                    <div th:if="${faltas == null or #lists.isEmpty(faltas)}">
+                        <p class="mb-0 text-muted">No hay faltas registradas.</p>
+                    </div>
+                    <div th:if="${faltas != null and !#lists.isEmpty(faltas)}" class="mc-card-list">
+                        <article th:each="falta : ${faltas}" class="border rounded p-3">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                                <div class="mc-min-w-0">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                        <span class="badge bg-secondary" th:text="${falta.estado}">PENDIENTE_REVISION</span>
+                                        <span class="small text-muted" th:text="${#temporals.format(falta.fechaFalta, 'dd/MM/yyyy')}">01/01/2026</span>
+                                    </div>
+                                    <p class="mb-1 text-muted">
+                                        <strong>Tipo:</strong>
+                                        <span th:text="${falta.tipo}">INJUSTIFICADA</span>
+                                    </p>
+                                    <p class="mb-0 text-muted">
+                                        <strong>Justificante:</strong>
+                                        <span th:text="${falta.justificante != null ? falta.justificante.nombreArchivo : '—'}">—</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card mb-4">
+                <div class="card-header-mc">
+                    <h2 class="h5 mb-0">Expediente documental</h2>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">
+                        Aquí ves el resumen documental del alumno. La gestión completa de documentos FE sigue disponible en
+                        <a th:href="@{/tutor-empresa/documentos}">Documentos</a>.
+                    </p>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-6">
+                            <div class="border rounded p-3 h-100">
+                                <h3 class="h6 mb-3">Documentos personales del alumno</h3>
+                                <div th:if="${documentosPersonales == null or #lists.isEmpty(documentosPersonales)}">
+                                    <p class="mb-0 text-muted">No hay documentos personales registrados.</p>
+                                </div>
+                                <ul th:if="${documentosPersonales != null and !#lists.isEmpty(documentosPersonales)}"
+                                    class="list-unstyled mb-0">
+                                    <li th:each="documento : ${documentosPersonales}" class="mb-2">
+                                        <strong th:text="${documento.tipoDocumento != null ? documento.tipoDocumento.nombre : 'Documento'}">Documento</strong>
+                                        <span class="text-muted"> · </span>
+                                        <a th:href="@{/documentos/{id}/ver(id=${documento.id})}"
+                                           target="_blank"
+                                           rel="noopener"
+                                           th:text="${documento.nombreArchivo}">
+                                            archivo.pdf
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <div class="border rounded p-3 h-100">
+                                <h3 class="h6 mb-3">Documentación relativa a la FE</h3>
+                                <div th:if="${(documentosFe == null or #lists.isEmpty(documentosFe)) and (convenios == null or #lists.isEmpty(convenios))}">
+                                    <p class="mb-0 text-muted">No hay documentación FE registrada.</p>
+                                </div>
+
+                                <ul th:if="${documentosFe != null and !#lists.isEmpty(documentosFe)}"
+                                    class="list-unstyled mb-3">
+                                    <li th:each="documento : ${documentosFe}" class="mb-2">
+                                        <strong th:text="${documento.tipoDocumento != null ? documento.tipoDocumento.nombre : 'Documento FE'}">Documento FE</strong>
+                                        <span class="text-muted"> · </span>
+                                        <a th:href="@{/documentos/{id}/ver(id=${documento.id})}"
+                                           target="_blank"
+                                           rel="noopener"
+                                           th:text="${documento.nombreArchivo}">
+                                            archivo.pdf
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <div th:if="${convenios != null and !#lists.isEmpty(convenios)}">
+                                    <h4 class="small text-uppercase fw-bold mb-2" style="color: var(--mc-indigo);">Convenios</h4>
+                                    <ul class="list-unstyled mb-0">
+                                        <li th:each="convenio : ${convenios}" class="mb-2">
+                                            <strong th:text="${convenio.numeroConvenio}">MC-2025-0001</strong>
+                                            <span class="text-muted"> · </span>
+                                            <span th:text="${convenio.estado}">VIGENTE</span>
+                                            <div class="mt-1">
+                                                <a th:if="${convenio.archivoPdfUrl != null and !#strings.isEmpty(convenio.archivoPdfUrl)}"
+                                                   th:href="@{/convenios/{id}/ver(id=${convenio.id})}"
+                                                   target="_blank"
+                                                   rel="noopener">
+                                                    Ver o descargar PDF del convenio
+                                                </a>
+                                                <span th:if="${convenio.archivoPdfUrl == null or #strings.isEmpty(convenio.archivoPdfUrl)}"
+                                                      class="text-muted">
+                                                    PDF todavía no disponible
+                                                </span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header-mc">
+                    <h2 class="h5 mb-0">Valoraciones</h2>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0">
+                        Valoraciones emitidas:
+                        <strong th:text="${#lists.size(valoraciones)}">0</strong>
+                    </p>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/base :: layout(
+        'Documentos',
+        ~{layout/sidebar-alumno :: sidebar},
+        ~{::contenido},
+        null,
+        null
+      )}">
+<section th:fragment="contenido">
+    <header class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+        <div>
+            <p class="mc-caption text-uppercase fw-bold mb-2" style="color: var(--mc-indigo); letter-spacing: 0.08em;">
+                Gestión documental
+            </p>
+            <h1 class="mc-h1 mb-2">Mis documentos</h1>
+            <p class="text-muted mb-0">
+                Gestiona tus documentos personales y consulta la documentación de formación en empresa.
+            </p>
+        </div>
+    </header>
+
+    <section th:if="${successMsg}" class="alert alert-success" aria-live="polite">
+        <p class="mb-0" th:text="${successMsg}">Operación realizada correctamente.</p>
+    </section>
+
+    <section th:if="${errorMsg}" class="alert alert-danger" aria-live="assertive">
+        <p class="mb-0" th:text="${errorMsg}">Se ha producido un error.</p>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-12 col-xl-4">
+            <section class="card" aria-labelledby="subida-documento">
+                <div class="card-header-mc">
+                    <h2 id="subida-documento" class="h5 mb-0">Subir documento personal</h2>
+                </div>
+
+                <div class="card-body">
+                    <form th:action="@{/alumno/documentos/subir}" method="post" enctype="multipart/form-data" novalidate>
+                        <input type="hidden"
+                               th:name="${_csrf.parameterName}"
+                               th:value="${_csrf.token}">
+
+                        <fieldset class="border-0 p-0 m-0">
+                            <legend class="visually-hidden">Formulario de subida de documento</legend>
+
+                            <div class="mb-3">
+                                <label for="idTipoDocumento" class="form-label">Tipo de documento</label>
+                                <select id="idTipoDocumento" name="idTipoDocumento" class="form-select" required>
+                                    <option value="">Selecciona una opción</option>
+                                    <option th:each="tipo : ${tiposDocumentoPersonales}"
+                                            th:value="${tipo.id}"
+                                            th:text="${tipo.nombre}">
+                                        Tipo
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="archivo" class="form-label">Archivo</label>
+                                <input type="file"
+                                       id="archivo"
+                                       name="archivo"
+                                       class="form-control"
+                                       required>
+                                <div class="form-text">Aquí solo puedes subir tu DNI/NIE y tu seguro escolar. Los justificantes de falta van en la sección de faltas.</div>
+                            </div>
+                        </fieldset>
+
+                        <button type="submit" class="btn btn-mc-primary w-100">
+                            <i class="fas fa-upload me-2" aria-hidden="true"></i>
+                            Subir documento
+                        </button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-xl-8">
+            <section class="card" aria-labelledby="listado-documentos">
+                <div class="card-header-mc">
+                    <h2 id="listado-documentos" class="h5 mb-0">Documentos personales del alumno</h2>
+                </div>
+
+                <div class="card-body">
+                    <div th:if="${documentosPersonales == null or #lists.isEmpty(documentosPersonales)}">
+                        <p class="mb-0 text-muted">
+                            Todavía no has subido tus documentos personales.
+                        </p>
+                    </div>
+
+                    <div th:if="${documentosPersonales != null and !#lists.isEmpty(documentosPersonales)}" class="mc-card-list">
+                        <article th:each="documento : ${documentosPersonales}" class="border rounded p-3">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                                <div class="mc-min-w-0">
+                                    <h3 class="h6 mb-2"
+                                        th:text="${documento.tipoDocumento != null ? documento.tipoDocumento.nombre : 'Sin tipo'}">
+                                        Tipo
+                                    </h3>
+                                    <p class="mb-1 mc-break-anywhere">
+                                        <a th:href="@{/documentos/{id}/ver(id=${documento.id})}"
+                                           target="_blank"
+                                           rel="noopener"
+                                           th:text="${documento.nombreArchivo}">
+                                            archivo.pdf
+                                        </a>
+                                    </p>
+                                    <p class="mb-0 text-muted"
+                                       th:text="${#temporals.format(documento.fechaSubida, 'dd/MM/yyyy HH:mm')}">
+                                        01/01/2026 09:00
+                                    </p>
+                                </div>
+                                <div>
+                                    <span th:if="${documento.estado.name() == 'PENDIENTE'}"
+                                          class="badge badge-pendiente">
+                                        Pendiente
+                                    </span>
+                                    <span th:if="${documento.estado.name() == 'VALIDADO'}"
+                                          class="badge badge-validado">
+                                        Validado
+                                    </span>
+                                    <span th:if="${documento.estado.name() == 'RECHAZADO'}"
+                                          class="badge badge-rechazado">
+                                        Rechazado
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card mt-4" aria-labelledby="documentacion-fe">
+                <div class="card-header-mc">
+                    <h2 id="documentacion-fe" class="h5 mb-0">Documentación relativa a la FE</h2>
+                </div>
+
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h3 class="h6 mb-3">Convenio de formación en empresa</h3>
+                        <div th:if="${convenios == null or #lists.isEmpty(convenios)}">
+                            <p class="mb-0 text-muted">Todavía no hay convenio disponible.</p>
+                        </div>
+                        <div th:if="${convenios != null and !#lists.isEmpty(convenios)}" class="mc-card-list">
+                            <article th:each="convenio : ${convenios}" class="border rounded p-3">
+                                <p class="mb-1">
+                                    <strong th:text="${convenio.numeroConvenio}">CONV-001</strong>
+                                    <span class="text-muted"> · </span>
+                                    <span th:text="${convenio.estado}">VIGENTE</span>
+                                </p>
+                                <p class="mb-1 text-muted">
+                                    Inicio:
+                                    <span th:text="${#temporals.format(convenio.fechaInicio, 'dd/MM/yyyy')}">01/01/2026</span>
+                                    <span class="text-muted"> · </span>
+                                    Fin:
+                                    <span th:text="${#temporals.format(convenio.fechaFin, 'dd/MM/yyyy')}">31/03/2026</span>
+                                </p>
+                                <p class="mb-0">
+                                    <a th:if="${convenio.archivoPdfUrl != null and !#strings.isEmpty(convenio.archivoPdfUrl)}"
+                                       th:href="@{/convenios/{id}/ver(id=${convenio.id})}"
+                                       target="_blank"
+                                       rel="noopener">
+                                        Ver o descargar PDF del convenio
+                                    </a>
+                                    <span th:if="${convenio.archivoPdfUrl == null or #strings.isEmpty(convenio.archivoPdfUrl)}"
+                                          class="text-muted">
+                                        PDF todavía no disponible
+                                    </span>
+                                </p>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="h6 mb-3">Plan de formación e informes de empresa</h3>
+                        <div th:if="${documentosFe == null or #lists.isEmpty(documentosFe)}">
+                            <p class="mb-0 text-muted">Todavía no hay documentación FE disponible.</p>
+                        </div>
+                        <div th:if="${documentosFe != null and !#lists.isEmpty(documentosFe)}" class="mc-card-list">
+                            <article th:each="documento : ${documentosFe}" class="border rounded p-3">
+                                <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+                                    <div class="mc-min-w-0">
+                                        <h4 class="h6 mb-2"
+                                            th:text="${documento.tipoDocumento != null ? documento.tipoDocumento.nombre : 'Documento FE'}">
+                                            Documento FE
+                                        </h4>
+                                        <p class="mb-1 mc-break-anywhere">
+                                            <a th:href="@{/documentos/{id}/ver(id=${documento.id})}"
+                                               target="_blank"
+                                               rel="noopener"
+                                               th:text="${documento.nombreArchivo}">
+                                                archivo.pdf
+                                            </a>
+                                        </p>
+                                        <p class="mb-0 text-muted"
+                                           th:text="${#temporals.format(documento.fechaSubida, 'dd/MM/yyyy HH:mm')}">
+                                            01/01/2026 09:00
+                                        </p>
+                                    </div>
+                                    <div>
+                                        <span th:if="${documento.estado.name() == 'PENDIENTE'}"
+                                              class="badge badge-pendiente">
+                                            Pendiente
+                                        </span>
+                                        <span th:if="${documento.estado.name() == 'VALIDADO'}"
+                                              class="badge badge-validado">
+                                            Validado
+                                        </span>
+                                        <span th:if="${documento.estado.name() == 'RECHAZADO'}"
+                                              class="badge badge-rechazado">
+                                            Rechazado
+                                        </span>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</section>
+</html>
